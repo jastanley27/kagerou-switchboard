@@ -14,10 +14,28 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install WLA DX toolchain
+      - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y wla-dx make
+          sudo apt-get install -y build-essential cmake git make
+
+      - name: Cache WLA DX toolchain
+        id: cache-wla
+        uses: actions/cache@v4
+        with:
+          path: /opt/wla-dx
+          key: wla-dx-ubuntu-26.04-v1
+
+      - name: Build and install WLA DX
+        if: steps.cache-wla.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 https://github.com/vhelin/wla-dx.git /tmp/wla-dx
+          cmake -S /tmp/wla-dx -B /tmp/wla-dx/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/wla-dx
+          cmake --build /tmp/wla-dx/build -j"$(nproc)"
+          cmake --install /tmp/wla-dx/build
+
+      - name: Add WLA DX to PATH
+        run: echo "/opt/wla-dx/bin" >> "$GITHUB_PATH"
 
       - name: Verify project layout and assets
         run: |
