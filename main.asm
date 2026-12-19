@@ -213,7 +213,6 @@ UpdateGameplay:
   jsr QueueSfx
 
 @CheckVent:
-  ; B ($40 via low byte or $80 check) - here Start check kept separate
   rep #$20
   inc TickCount
   lda TickCount
@@ -294,7 +293,7 @@ BitMaskTable:
   ABORT EmptyHandler
   NMI EmptyHandler
   RESET Start
-  IRQ EmptyHandler
+  IRQV EmptyHandler
 .ENDEMUVECTOR
 
 EmptyHandler:
