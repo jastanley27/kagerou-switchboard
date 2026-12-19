@@ -293,7 +293,6 @@ BitMaskTable:
   ABORT EmptyHandler
   NMI EmptyHandler
   RESET Start
-  IRQV EmptyHandler
 .ENDEMUVECTOR
 
 EmptyHandler:
